@@ -3,7 +3,7 @@
  const s=document.createElement('div');
  s.id='splash';
  s.innerHTML=`<style>
-  #splash{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#fffdf6,#d9eefc 55%,#a9d8fa);color:#1e3348;display:flex;flex-direction:column;
+  #splash{position:fixed;inset:0;z-index:200;background:#fbf8f0;color:#1e3348;display:flex;flex-direction:column;
    align-items:center;justify-content:center;gap:18px;font:bold 22px Arial,sans-serif;transition:opacity .35s}
   #splash img{width:128px;height:128px;border-radius:30px}
   #splash i{width:150px;height:8px;border-radius:9px;background:rgba(28,111,176,.18);overflow:hidden}
