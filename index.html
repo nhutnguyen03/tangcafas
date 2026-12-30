@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tăng Ca">
+<title>Tăng Ca Nhân Viên Chính Thức</title>
+<style>
+ :root{--ink:#1d2a32;--paper:#f6f1e7;--card:#fffdf7;--accent:#0f766e;--accent2:#f59e0b;--red:#dc2626}
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,sans-serif}
+ .wrap{max-width:560px;margin:auto;padding:16px 14px 34px}
+ header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+ h1{font-size:24px;margin:0;line-height:1.2}h1 span{color:var(--accent)}
+ header small{display:block;font-size:13px;color:#6b7280;margin-top:4px;font-weight:normal}
+ #btnToday{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:10px 16px;
+  font-weight:bold;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+ /* Nut cham cong nhanh */
+ #btnQuick{width:100%;height:68px;margin-bottom:14px;border-radius:20px;
+  border:3px solid var(--ink);background:var(--accent2);color:var(--ink);
+  font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ #btnQuick small{font-size:13px;font-weight:bold;color:#7c5a10}
+ #btnQuick:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+ #btnQuick.done{background:var(--accent);color:#fff}
+ #btnQuick.done small{color:#ccfbf1}
+ .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+ .stat{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:14px 8px;
+  text-align:center;box-shadow:4px 4px 0 rgba(29,42,50,.2)}
+ .stat b{display:block;font-size:28px;color:var(--accent)}
+ .stat:nth-child(2) b{color:var(--accent2)}
+ .stat span{font-size:12px;font-weight:bold;color:#6b7280}
+ .card{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:14px;
+  box-shadow:5px 5px 0 rgba(29,42,50,.2);margin-bottom:14px}
+ #targetCard h3{margin:0 0 4px;font-size:17px}
+ #targetCard p{margin:0 0 12px;color:#6b7280;font-size:14px;line-height:1.45}
+ .targetRow{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:12px}
+ .targetRow input{height:52px;border:2px solid var(--ink);border-radius:14px;padding:0 14px;
+  font-size:18px;font-weight:bold;background:#fff;color:var(--ink);width:100%}
+ #btnTarget{height:52px;padding:0 20px;border-radius:14px;border:2px solid var(--ink);
+  background:var(--accent);color:#fff;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+ .progressTrack{height:26px;background:#efe7d3;border:2px solid var(--ink);border-radius:999px;
+  overflow:hidden;margin-bottom:10px}
+ #progressFill{height:100%;width:0;background:var(--accent);transition:width .45s}
+ #progressFill.done{background:var(--accent2)}
+ #targetInfo{font-size:15px;line-height:1.6}
+ #targetInfo b{color:var(--accent)}
+ #targetInfo .remain{color:var(--red);font-weight:bold;font-size:18px}
+ #targetInfo .doneText{color:var(--accent);font-weight:bold;font-size:17px}
+ .monthBar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+ .monthBar h2{margin:0;font-size:21px}
+ .navBtn{width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:#fff;
+  font-size:20px;font-weight:bold;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+ .week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+ .week div{text-align:center;font-size:12px;font-weight:bold;color:#6b7280;padding:4px 0}
+ .week div:last-child{color:var(--red)}
+ .day{aspect-ratio:.8;border:2px solid #e5ddcb;background:#fff;border-radius:14px;cursor:pointer;
+  padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-family:Arial;color:var(--ink)}
+ .day b{font-size:17px;line-height:1}
+ .day small{font-size:12px;font-weight:bold;color:#fff;background:var(--accent);border-radius:999px;
+  padding:3px 8px;min-height:20px;line-height:1.15;white-space:nowrap}
+ .day small:empty{background:transparent}
+ .day.empty{visibility:hidden}
+ .day.sunday b{color:var(--red)}
+ .day.sunday.hasOT small{background:var(--red)}
+ .day.today{border-color:var(--accent2);box-shadow:inset 0 0 0 2px var(--accent2)}
+ .day.hasOT{background:#ccfbf1;border-color:var(--accent)}
+ h3.section{margin:20px 2px 10px;font-size:18px}
+ #list{display:flex;flex-direction:column;gap:8px}
+ .item{display:flex;justify-content:space-between;align-items:center;background:var(--card);
+  border:2px solid #e5ddcb;border-radius:16px;padding:12px 14px;cursor:pointer}
+ .item small{display:block;color:#6b7280;margin-top:2px}
+ .item .hours{background:var(--accent);color:#fff;font-weight:bold;border-radius:999px;
+  padding:7px 13px;white-space:nowrap}
+ .emptyText{text-align:center;color:#6b7280;background:var(--card);
+  border:2px dashed #d6cdb6;border-radius:16px;padding:20px}
+ #compareSummary{font-size:15px;line-height:1.55;margin-bottom:14px}
+ #compareSummary b{color:var(--accent)}
+ #compareSummary .up{color:var(--red);font-weight:bold}
+ #compareSummary .down{color:var(--accent);font-weight:bold}
+ .barRow{display:grid;grid-template-columns:62px 1fr 86px;align-items:center;gap:9px;
+  margin-bottom:9px;font-size:13px}
+ .barRow .mLabel{font-weight:bold;color:#6b7280}
+ .barTrack{height:22px;background:#efe7d3;border-radius:999px;overflow:hidden}
+ .barFill{height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
+ .barRow.current .barFill{background:var(--accent2)}
+ .barRow .mValue{text-align:right;font-weight:bold}
+ .barRow .mValue small{display:block;font-weight:normal;color:#6b7280}
+ .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+ .tools button{border:2px solid var(--ink);background:#fff;border-radius:16px;padding:14px 8px;
+  font-weight:bold;cursor:pointer;box-shadow:3px 3px 0 var(--ink);font-size:14px}
+ #overlay{position:fixed;inset:0;background:rgba(10,16,20,.62);z-index:50;
+  display:none;align-items:flex-end;justify-content:center}
+ #overlay.show{display:flex}
+ .sheet{background:var(--card);width:min(560px,100%);border-radius:26px 26px 0 0;
+  border-top:3px solid var(--ink);padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+  animation:up .25s ease}
+ @keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+ .sheet h2{margin:0 0 4px;font-size:22px}
+ .sheet p{margin:0 0 16px;color:#6b7280}
+ .hourGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
+ .hourBtn{height:54px;border-radius:16px;border:2px solid var(--ink);background:#fff;
+  font-size:17px;font-weight:bold;cursor:pointer;color:var(--ink)}
+ .hourBtn.active{background:var(--accent);color:#fff}
+ .customRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+ .customRow label{font-size:13px;font-weight:bold;color:#6b7280}
+ .customRow input,.customRow select{width:100%;height:50px;margin-top:5px;
+  border:2px solid var(--ink);border-radius:14px;padding:0 13px;
+  font-size:16px;background:#fff;color:var(--ink)}
+ #note{width:100%;height:50px;border:2px solid var(--ink);border-radius:14px;padding:0 13px;
+  font-size:16px;background:#fff;color:var(--ink);margin-bottom:16px}
+ .actions{display:flex;flex-direction:column;gap:10px}
+ .actions button{width:100%;height:58px;border-radius:16px;border:2px solid var(--ink);
+  font-size:17px;font-weight:bold;cursor:pointer}
+ #btnSave{background:var(--accent);color:#fff;box-shadow:0 4px 0 var(--ink)}
+ #btnSave:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+ #btnDelete{background:#fff;color:var(--red);height:50px;font-size:15px}
+ #btnClose{width:100%;margin-top:8px;height:48px;border:0;background:transparent;
+  font-size:15px;font-weight:bold;color:#6b7280;cursor:pointer}
+ #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);
+  background:var(--ink);color:#fff;padding:13px 20px;border-radius:999px;font-weight:bold;
+  z-index:99;transition:.3s;white-space:nowrap}
+ #toast.show{transform:translateX(-50%)}
+.wrap>h3.section:first-of-type,#list{display:none!important}
+</style>
+</head>
+<body>
+<script src="pwa.js"></script>
+<div class="wrap">
+ <header>
+  <h1>Tăng ca <span>chính thức</span><small>Bấm vào ngày để ghi giờ tăng ca</small></h1>
+  <button id="btnToday">Hôm nay</button>
+ </header>
+
+ <!-- Nut cham cong nhanh cho ngay hom nay -->
+ <button id="btnQuick">
+  <span id="quickTitle">Chấm công nhanh hôm nay</span>
+  <small id="quickSub"></small>
+ </button>
+
+ <div class="stats">
+  <div class="stat"><b id="statDays">0</b><span>NGÀY TĂNG CA</span></div>
+  <div class="stat"><b id="statHours">0</b><span>TỔNG GIỜ</span></div>
+  <div class="stat"><b id="statAvg">0</b><span>GIỜ / NGÀY</span></div>
+ </div>
+
+ <div class="card" id="targetCard">
+  <h3 id="targetTitle">Tháng này bạn đăng ký bao nhiêu tiếng tăng ca?</h3>
+  <p>Nhập số giờ đã đăng ký, app sẽ tính bạn đã làm được bao nhiêu và còn phải tăng ca bao nhiêu tiếng nữa.</p>
+  <div class="targetRow">
+   <input type="number" id="targetInput" min="0" max="300" step="0.5" placeholder="Ví dụ: 40" inputmode="decimal">
+   <button id="btnTarget">Lưu chỉ tiêu</button>
+  </div>
+  <div class="progressTrack"><div id="progressFill"></div></div>
+  <div id="targetInfo">Chưa nhập chỉ tiêu cho tháng này.</div>
+ </div>
+
+ <div class="card">
+  <div class="monthBar">
+   <button class="navBtn" id="prevMonth">‹</button>
+   <h2 id="monthTitle"></h2>
+   <button class="navBtn" id="nextMonth">›</button>
+  </div>
+  <div class="week"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div></div>
+  <div class="days" id="days"></div>
+ </div>
+
+ <h3 class="section">Chi tiết trong tháng</h3>
+ <div id="list"></div>
+
+ <h3 class="section">So sánh các tháng</h3>
+ <div class="card">
+  <div id="compareSummary"></div>
+  <div id="chart"></div>
+ </div>
+
+ <div class="tools">
+  <button id="btnExport">⬇ Sao lưu dữ liệu</button>
+  <button id="btnImport">⬆ Khôi phục dữ liệu</button>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+ </div>
+</div>
+
+<div id="overlay">
+ <div class="sheet">
+  <h2 id="sheetTitle"></h2>
+  <p id="sheetHint">Chọn số giờ tăng ca của ngày này</p>
+  <div class="hourGrid" id="hourGrid"></div>
+  <div class="customRow">
+   <label>Giờ lẻ tự nhập
+    <input type="number" id="customHours" min="0" max="12" step="0.25" placeholder="Ví dụ 8.5">
+   </label>
+   <label>Ca làm
+    <select id="shift">
+     <option value="">Chọn ca</option>
+     <option value="Ca sáng">Ca sáng</option>
+     <option value="Ca đêm">Ca đêm</option>
+    </select>
+   </label>
+  </div>
+  <input id="note" placeholder="Ghi chú thêm, không bắt buộc">
+  <div class="actions">
+   <button id="btnSave">Lưu tăng ca</button>
+   <button id="btnDelete">Xóa ngày này</button>
+  </div>
+  <button id="btnClose">Đóng</button>
+ </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const DB_NAME='tangca-chinhthuc';
+let db=null;
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB_NAME,2);
+  req.onupgradeneeded=()=>{
+   const d=req.result;
+   if(!d.objectStoreNames.contains('overtime'))d.createObjectStore('overtime',{keyPath:'date'});
+   if(!d.objectStoreNames.contains('targets'))d.createObjectStore('targets',{keyPath:'month'});
+  };
+  req.onsuccess=()=>{db=req.result;resolve(db);};
+  req.onerror=()=>reject(req.error);
+ });
+}
+function store(name,mode){return db.transaction(name,mode).objectStore(name);}
+function reqPromise(req){
+ return new Promise((resolve,reject)=>{
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+const idbGetAll=()=>reqPromise(store('overtime','readonly').getAll());
+const idbPut=rec=>reqPromise(store('overtime','readwrite').put(rec));
+const idbDelete=date=>reqPromise(store('overtime','readwrite').delete(date));
+const idbGetTargets=()=>reqPromise(store('targets','readonly').getAll());
+const idbPutTarget=rec=>reqPromise(store('targets','readwrite').put(rec));
+const idbDeleteTarget=m=>reqPromise(store('targets','readwrite').delete(m));
+
+const $=id=>document.getElementById(id);
+const now=new Date();
+let viewYear=now.getFullYear(),viewMonth=now.getMonth();
+let records=new Map(),targets=new Map();
+let selectedDate=null,selectedHours=0;
+const pad=n=>String(n).padStart(2,'0');
+const dateKey=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const monthKey=(y,m)=>`${y}-${pad(m+1)}`;
+const todayKey=()=>dateKey(now.getFullYear(),now.getMonth(),now.getDate());
+const fmtHours=h=>(Math.round(h*100)/100).toString().replace('.',',');
+const weekdayNames=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
+
+function toast(msg){
+ const t=$('toast');t.textContent=msg;t.classList.add('show');
+ setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// Cap nhat trang thai nut cham cong nhanh
+function renderQuick(){
+ const rec=records.get(todayKey());
+ const dow=weekdayNames[now.getDay()];
+ const dateText=`${dow}, ${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()}`;
+ if(rec){
+  $('btnQuick').classList.add('done');
+  $('quickTitle').textContent=`✓ Hôm nay đã chấm ${fmtHours(rec.hours)} giờ tăng ca`;
+  $('quickSub').textContent=dateText+(rec.shift?' • '+rec.shift:'')+' • Bấm để sửa';
+ }else{
+  $('btnQuick').classList.remove('done');
+  $('quickTitle').textContent='Chấm công nhanh hôm nay';
+  $('quickSub').textContent=dateText+(now.getDay()===0?' • Chủ nhật mặc định 8 tiếng':' • Bấm để chọn giờ tăng ca');
+ }
+}
+
+function renderTarget(totalHours,totalDays){
+ const target=targets.get(monthKey(viewYear,viewMonth))||0;
+ $('targetTitle').textContent=
+  `Tháng ${viewMonth+1}/${viewYear} bạn đăng ký bao nhiêu tiếng tăng ca?`;
+ if(document.activeElement!==$('targetInput'))$('targetInput').value=target||'';
+ const fill=$('progressFill');
+ if(!target){
+  fill.style.width='0%';fill.classList.remove('done');
+  $('targetInfo').innerHTML='Chưa nhập chỉ tiêu cho tháng này. Nhập số giờ đã đăng ký ở trên để app tính phần còn thiếu.';
+  return;
+ }
+ const percent=Math.min(100,totalHours/target*100);
+ fill.style.width=percent+'%';
+ const remain=Math.round((target-totalHours)*100)/100;
+ if(remain>0){
+  fill.classList.remove('done');
+  const avg=totalDays?totalHours/totalDays:2;
+  const estDays=Math.ceil(remain/Math.max(avg,.5));
+  $('targetInfo').innerHTML=
+   `Đã làm <b>${fmtHours(totalHours)} / ${fmtHours(target)} giờ</b> (${fmtHours(percent)}%).<br>`+
+   `Còn phải tăng ca <span class="remain">${fmtHours(remain)} tiếng nữa</span>`+
+   (totalDays?`, ước lượng khoảng <b>${estDays} ngày</b> nữa nếu mỗi ngày làm như mức trung bình hiện tại (${fmtHours(avg)}h/ngày).`:'.');
+ }else{
+  fill.classList.add('done');
+  $('targetInfo').innerHTML=
+   `<span class="doneText">Đã đạt chỉ tiêu 🎉</span><br>`+
+   `Đã làm <b>${fmtHours(totalHours)} / ${fmtHours(target)} giờ</b>`+
+   (remain<0?`, vượt <b>${fmtHours(-remain)} tiếng</b> so với đăng ký.`:' đúng bằng số giờ đăng ký.');
+ }
+}
+
+function renderCompare(){
+ const months=[];
+ for(let i=5;i>=0;i--){
+  let y=viewYear,m=viewMonth-i;
+  while(m<0){m+=12;y--;}
+  months.push({y,m,days:0,hours:0});
+ }
+ records.forEach(rec=>{
+  const [y,m]=rec.date.split('-').map(Number);
+  const found=months.find(x=>x.y===y&&x.m===m-1);
+  if(found&&rec.hours>0){found.days++;found.hours+=rec.hours;}
+ });
+ const maxHours=Math.max(1,...months.map(x=>x.hours));
+ $('chart').innerHTML=months.map((x,i)=>`
+  <div class="barRow ${i===5?'current':''}">
+   <div class="mLabel">T${x.m+1}/${String(x.y).slice(2)}</div>
+   <div class="barTrack"><div class="barFill" style="width:${x.hours/maxHours*100}%"></div></div>
+   <div class="mValue">${fmtHours(x.hours)}h<small>${x.days} ngày</small></div>
+  </div>`).join('');
+ const cur=months[5],prev=months[4];
+ const diff=Math.round((cur.hours-prev.hours)*100)/100;
+ const diffDays=cur.days-prev.days;
+ let text;
+ if(prev.hours===0&&cur.hours===0){
+  text='Hai tháng gần nhất chưa có dữ liệu tăng ca để so sánh.';
+ }else if(diff===0){
+  text=`Tháng này bằng tháng trước: <b>${fmtHours(cur.hours)} giờ</b>, ${cur.days} ngày tăng ca.`;
+ }else{
+  const cls=diff>0?'up':'down',word=diff>0?'nhiều hơn':'ít hơn';
+  text=`Tháng này <span class="${cls}">${word} tháng trước ${fmtHours(Math.abs(diff))} giờ</span>`+
+   ` (${diffDays>=0?'+':''}${diffDays} ngày). Tháng này <b>${fmtHours(cur.hours)} giờ / ${cur.days} ngày</b>, `+
+   `tháng trước ${fmtHours(prev.hours)} giờ / ${prev.days} ngày.`;
+ }
+ const best=months.reduce((a,b)=>b.hours>a.hours?b:a,months[0]);
+ if(best.hours>0)text+=`<br>Nhiều nhất là <b>tháng ${best.m+1}/${best.y}</b> với ${fmtHours(best.hours)} giờ.`;
+ $('compareSummary').innerHTML=text;
+}
+
+function render(){
+ renderQuick();
+ $('monthTitle').textContent=`Tháng ${viewMonth+1} / ${viewYear}`;
+ const first=new Date(viewYear,viewMonth,1);
+ const daysInMonth=new Date(viewYear,viewMonth+1,0).getDate();
+ const startOffset=(first.getDay()+6)%7;
+ let html='';
+ for(let i=0;i<startOffset;i++)html+='<div class="day empty"></div>';
+ let totalDays=0,totalHours=0;
+ const monthRecords=[];
+ for(let d=1;d<=daysInMonth;d++){
+  const key=dateKey(viewYear,viewMonth,d);
+  const rec=records.get(key);
+  const dow=new Date(viewYear,viewMonth,d).getDay();
+  if(rec&&rec.hours>0){totalDays++;totalHours+=rec.hours;monthRecords.push(rec);}
+  html+=`<button class="day ${dow===0?'sunday':''} ${key===todayKey()?'today':''} ${rec?'hasOT':''}" data-date="${key}">
+   <b>${d}</b><small>${rec?fmtHours(rec.hours)+'h':''}</small>
+  </button>`;
+ }
+ $('days').innerHTML=html;
+ document.querySelectorAll('.day[data-date]').forEach(el=>{
+  el.onclick=()=>openSheet(el.dataset.date);
+ });
+ $('statDays').textContent=totalDays;
+ $('statHours').textContent=fmtHours(totalHours);
+ $('statAvg').textContent=totalDays?fmtHours(totalHours/totalDays):'0';
+ renderTarget(totalHours,totalDays);
+
+ monthRecords.sort((a,b)=>a.date.localeCompare(b.date));
+ $('list').innerHTML=monthRecords.length?monthRecords.map(rec=>{
+  const [y,m,d]=rec.date.split('-').map(Number);
+  const dow=weekdayNames[new Date(y,m-1,d).getDay()];
+  const sub=[dow,rec.shift,rec.note].filter(Boolean).join(' • ');
+  return `<div class="item" data-date="${rec.date}">
+   <div><b>${pad(d)}/${pad(m)}/${y}</b><small>${sub}</small></div>
+   <div class="hours">${fmtHours(rec.hours)} giờ</div>
+  </div>`;
+ }).join(''):'<div class="emptyText">Tháng này chưa ghi ngày tăng ca nào.<br>Bấm nút chấm công nhanh hoặc một ngày trên lịch để bắt đầu.</div>';
+ document.querySelectorAll('.item').forEach(el=>{
+  el.onclick=()=>openSheet(el.dataset.date);
+ });
+ renderCompare();
+}
+
+$('btnTarget').onclick=async()=>{
+ const value=parseFloat($('targetInput').value)||0;
+ const key=monthKey(viewYear,viewMonth);
+ if(value<=0){
+  await idbDeleteTarget(key);targets.delete(key);render();
+  toast('Đã xóa chỉ tiêu tháng này');return;
+ }
+ await idbPutTarget({month:key,hours:value,updatedAt:Date.now()});
+ targets.set(key,value);render();
+ toast(`Đã lưu chỉ tiêu ${fmtHours(value)} giờ cho tháng ${viewMonth+1} ✓`);
+};
+
+const presets=[1,2,3,4,5,6,7,8,9,10,11,12];
+$('hourGrid').innerHTML=presets.map(h=>
+ `<button class="hourBtn" data-hours="${h}">${h}h</button>`).join('');
+function markHourButtons(){
+ document.querySelectorAll('.hourBtn').forEach(b=>{
+  b.classList.toggle('active',parseFloat(b.dataset.hours)===selectedHours);
+ });
+}
+document.querySelectorAll('.hourBtn').forEach(b=>{
+ b.onclick=()=>{
+  selectedHours=parseFloat(b.dataset.hours);
+  $('customHours').value=selectedHours;
+  markHourButtons();
+ };
+});
+$('customHours').oninput=e=>{
+ selectedHours=parseFloat(e.target.value)||0;
+ markHourButtons();
+};
+function openSheet(key){
+ selectedDate=key;
+ const [y,m,d]=key.split('-').map(Number);
+ const dow=new Date(y,m-1,d).getDay();
+ const isSunday=dow===0;
+ $('sheetTitle').textContent=`${weekdayNames[dow]}, ${pad(d)}/${pad(m)}/${y}`;
+ $('sheetHint').textContent=isSunday
+  ?'Chủ nhật: toàn bộ giờ làm đều tính tăng ca, mặc định 1 ca 8 tiếng'
+  :'Chọn số giờ tăng ca của ngày này, từ 1 đến 12 tiếng';
+ const rec=records.get(key);
+ selectedHours=rec?rec.hours:(isSunday?8:2);
+ $('customHours').value=selectedHours;
+ $('shift').value=(rec&&['Ca sáng','Ca đêm'].includes(rec.shift))?rec.shift:'';
+ $('note').value=rec?rec.note||'':'';
+ $('btnDelete').style.display=rec?'block':'none';
+ markHourButtons();
+ $('overlay').classList.add('show');
+}
+function closeSheet(){$('overlay').classList.remove('show');}
+$('btnClose').onclick=closeSheet;
+$('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeSheet();});
+
+// Cham cong nhanh: nhay ve thang hien tai roi mo thang ngay hom nay
+$('btnQuick').onclick=()=>{
+ viewYear=now.getFullYear();
+ viewMonth=now.getMonth();
+ render();
+ openSheet(todayKey());
+};
+
+$('btnSave').onclick=async()=>{
+ const hours=Math.min(12,Math.max(0,selectedHours||0));
+ if(hours<=0){toast('Hãy chọn số giờ lớn hơn 0');return;}
+ const rec={date:selectedDate,hours,shift:$('shift').value,
+  note:$('note').value.trim(),updatedAt:Date.now()};
+ await idbPut(rec);
+ records.set(rec.date,rec);
+ closeSheet();render();
+ toast('Đã lưu '+fmtHours(hours)+' giờ tăng ca ✓');
+};
+$('btnDelete').onclick=async()=>{
+ await idbDelete(selectedDate);
+ records.delete(selectedDate);
+ closeSheet();render();
+ toast('Đã xóa ngày này');
+};
+
+$('prevMonth').onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--;}render();};
+$('nextMonth').onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++;}render();};
+$('btnToday').onclick=()=>{viewYear=now.getFullYear();viewMonth=now.getMonth();render();};
+
+$('btnExport').onclick=async()=>{
+ const data={overtime:await idbGetAll(),targets:await idbGetTargets()};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const file=new File([blob],'tangca-sao-luu.json',{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:'Sao lưu tăng ca'});return;}catch(e){}
+ }
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='tangca-sao-luu.json';
+ a.click();URL.revokeObjectURL(a.href);
+};
+$('btnImport').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  const overtime=Array.isArray(data)?data:[STRIPPED]
+  const targetList=Array.isArray(data)?[]:(data.targets||[]);
+  for(const rec of overtime){
+   if(rec.date&&rec.hours>0){await idbPut(rec);records.set(rec.date,rec);}
+  }
+  for(const t of targetList){
+   if(t.month&&t.hours>0){await idbPutTarget(t);targets.set(t.month,t.hours);}
+  }
+  render();toast('Đã khôi phục dữ liệu ✓');
+ }catch(err){toast('File sao lưu không đúng định dạng');}
+ e.target.value='';
+};
+
+(async()=>{
+ await openDB();
+ (await idbGetAll()).forEach(rec=>records.set(rec.date,rec));
+ (await idbGetTargets()).forEach(t=>targets.set(t.month,t.hours));
+ render();
+})();
+</script>
+</body>
+</html>
