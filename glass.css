@@ -1,28 +1,28 @@
-:root{--ink:#3f342b;--paper:#eef6ee;--card:rgba(255,255,255,.45);--accent:#1f7a66;--accent2:#a9825f;
- --glass:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 55%,rgba(255,255,255,.22));--edge:rgba(255,255,255,.85);--shade:0 10px 28px rgba(92,70,50,.16),inset 0 1px 1px #fff,inset 0 -6px 14px rgba(255,255,255,.35),inset 6px 0 14px rgba(152,222,200,.22)}
+:root{--ink:#1e3348;--paper:#fbf8f0;--card:rgba(255,255,255,.45);--accent:#1c6fb0;--accent2:#5bb4ee;
+ --glass:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 55%,rgba(255,255,255,.22));--edge:rgba(255,255,255,.85);--shade:0 10px 28px rgba(92,70,50,.16),inset 0 1px 1px #fff,inset 0 -6px 14px rgba(255,255,255,.35),inset 6px 0 14px rgba(91,180,238,.2)}
 html body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--paper);min-height:100vh}
 /* Nền màu chuyển động */
 html body::before,html body::after{content:'';position:fixed;z-index:-1;width:90vmax;height:90vmax;border-radius:50%;pointer-events:none}
-html body::before{top:-35vmax;left:-35vmax;background:radial-gradient(circle,#8fdcc2,transparent 65%);animation:drift 14s ease-in-out infinite alternate}
-html body::after{bottom:-40vmax;right:-35vmax;background:radial-gradient(circle,#d9bc9c,transparent 65%);animation:drift 18s ease-in-out infinite alternate-reverse}
+html body::before{top:-35vmax;left:-35vmax;background:radial-gradient(circle,#a9d8fa,transparent 65%);animation:drift 14s ease-in-out infinite alternate}
+html body::after{bottom:-40vmax;right:-35vmax;background:radial-gradient(circle,#f6e9c9,transparent 65%);animation:drift 18s ease-in-out infinite alternate-reverse}
 html body{background-color:var(--paper)}
 @keyframes drift{to{transform:translate(25vw,18vh) scale(1.2)}}
 /* Mặt kính */
 html body .card,html body .stat,html body .item,html body #btnToday,html body .navBtn,html body .tools button,html body #tabbar,html body .sheet{
  background:var(--glass);border:1px solid var(--edge);box-shadow:var(--shade);
  -webkit-backdrop-filter:blur(4px) saturate(170%);backdrop-filter:blur(4px) saturate(170%);color:var(--ink)}
-html body .sheet{background:rgba(250,247,240,.82)}
+html body .sheet{background:rgba(251,248,240,.86)}
 html body .day,html body .hourBtn,html body input,html body select{background:rgba(255,255,255,.55);border:1px solid var(--edge)}
-html body .day.hasOT{background:rgba(110,205,175,.4);border-color:#5bbfa0}
+html body .day.hasOT{background:rgba(91,180,238,.3);border-color:#4aa8e8}
 html body .day.today{border:2px solid var(--accent2)}
 html body .hourBtn.active,html body #btnSave,html body #btnTarget,html body #tabbar button.on{
- background:linear-gradient(135deg,#2f9e83,#9a7452);color:#fff;border-color:var(--edge);box-shadow:0 6px 18px rgba(120,90,60,.35)}
+ background:linear-gradient(135deg,#1c6fb0,#2b86c9);color:#fff;border-color:var(--edge);box-shadow:0 6px 18px rgba(28,111,176,.35)}
 html body .progressTrack,html body .barTrack{background:rgba(255,255,255,.5);border:1px solid var(--edge)}
-html body #progressFill,html body .barFill{background:linear-gradient(90deg,#5cc9a7,#b8936f)}
+html body #progressFill,html body .barFill{background:linear-gradient(90deg,#4aa8e8,#a9d8fa)}
 html body .stat b,html body .stat:nth-child(2) b{color:var(--accent)}
-html body #btnQuick{border:1px solid var(--edge);color:#fff;background:linear-gradient(135deg,#2f9e83,#a9825f);box-shadow:0 10px 28px rgba(120,90,60,.4),inset 0 1px 0 rgba(255,255,255,.6)}
-html body #btnQuick.done{background:linear-gradient(135deg,#1f7a66,#4fb89a)}
-html body #btnQuick small{color:#fff8ee}
+html body #btnQuick{border:1px solid var(--edge);color:#fff;background:linear-gradient(135deg,#1c6fb0,#2f8fd3);box-shadow:0 10px 28px rgba(28,111,176,.4),inset 0 1px 0 rgba(255,255,255,.6)}
+html body #btnQuick.done{background:linear-gradient(135deg,#14507f,#1c6fb0)}
+html body #btnQuick small{color:#fffdf6}
 /* Hiệu ứng động */
 html body button{transition:transform .2s cubic-bezier(.3,1.8,.5,1),background .3s}
 html body button:active{transform:scale(.93)}

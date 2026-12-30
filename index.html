@@ -140,33 +140,6 @@
  0%{transform:translateX(-100%)}
  60%,100%{transform:translateX(100%)}
 }
-/* Chống tràn ngang */
-.week,.days{grid-template-columns:repeat(7,minmax(0,1fr))}
-.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
-.hourGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
-.customRow{grid-template-columns:repeat(2,minmax(0,1fr))}
-.targetRow{grid-template-columns:minmax(0,1fr) auto}
-.day{min-width:0;padding:6px 0}
-.day small{padding:3px 4px;max-width:100%}
-#toast{white-space:normal;width:max-content;max-width:90vw;text-align:center}
-/* Bảng chọn giờ cuộn được trên màn hình thấp */
-.sheet{max-height:92vh;overflow-y:auto}
-
-/* Điện thoại nhỏ */
-@media (max-width:380px){
- .wrap{padding:12px 8px 28px}
- h1{font-size:20px}
- #btnToday{padding:8px 12px;white-space:nowrap}
- #btnQuick{height:auto;min-height:68px;padding:8px;font-size:16px}
- .card{padding:10px}
- .week,.days{gap:3px}
- .day{border-radius:10px}
- .day small{font-size:10px;padding:2px 3px}
- .stat b{font-size:22px}
- .stat span{font-size:10px}
- #btnTarget{padding:0 12px}
- .barRow{grid-template-columns:48px minmax(0,1fr) 62px;gap:6px}
-}
 </style>
 <link rel="stylesheet" href="glass.css">
 </head>
@@ -195,12 +168,12 @@
   <div id="targetInfo">Chưa nhập chỉ tiêu cho tháng này.</div>
  </div>
 
- <!-- Nut cham cong nhanh cho ngay hom nay -->
+  <!-- Nut cham cong nhanh cho ngay hom nay -->
  <button id="btnQuick">
   <span id="quickTitle">Chấm công nhanh hôm nay</span>
   <small id="quickSub"></small>
  </button>
- 
+
  <div class="card">
   <div class="monthBar">
    <button class="navBtn" id="prevMonth">‹</button>

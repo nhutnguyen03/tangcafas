@@ -25,7 +25,7 @@
  #toast:not(.show){visibility:hidden}
  #money{font-size:30px;font-weight:900;color:var(--accent)}
  .set label{display:block;font-size:14px;font-weight:bold;margin-bottom:10px}
- .set input{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border:2px solid var(--ink);
+ .set input,.set select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border:2px solid var(--ink);
   border-radius:14px;font-size:16px;background:#fff;color:var(--ink)}
  </style>`);
 
@@ -40,12 +40,13 @@
  so.append(compare.previousElementSibling,compare);
 
  const KEY='tangca-thietlap';
- let cfg={wage:0,day:150,sun:200,hol:300,night:0,dates:'01/01, 30/04, 01/05, 02/09'};
+ let cfg={wage:0,day:150,sun:200,hol:300,night:0,dates:'01/01, 30/04, 01/05, 02/09',name:'',call:'bạn'};
  try{Object.assign(cfg,JSON.parse(localStorage.getItem(KEY)));}catch(e){}
- const fields=[['wage','Lương cơ bản 1 giờ (đồng)'],['day','Hệ số ngày thường (%)'],['sun','Hệ số Chủ nhật (%)'],
+ const fields=[['name','Tên của bạn'],['call','Xưng hô'],['wage','Lương cơ bản 1 giờ (đồng)'],['day','Hệ số ngày thường (%)'],['sun','Hệ số Chủ nhật (%)'],
   ['hol','Hệ số ngày lễ (%)'],['night','Ca đêm cộng thêm (%)'],['dates','Ngày lễ (ngày/tháng, cách nhau dấu phẩy)']];
  set.innerHTML='<div class="card set">'+fields.map(([k,t])=>
-  `<label>${t}<input data-k="${k}" ${k==='dates'?'':'type="number" min="0" inputmode="decimal"'}></label>`).join('')+'</div>';
+  k==='call'?`<label>${t}<select data-k="call">${['bạn','anh','chị','em'].map(v=>`<option>${v}</option>`).join('')}</select></label>`
+   :`<label>${t}<input data-k="${k}" ${k==='dates'?'':k==='name'?'maxlength="30" placeholder="Ví dụ: Lan"':'type="number" min="0" inputmode="decimal"'}></label>`).join('')+'</div>';
  set.append(document.querySelector('.tools'));
 
  function money(){
@@ -62,12 +63,12 @@
   $('money').textContent=cfg.wage>0?Math.round(total).toLocaleString('vi-VN')+' đ':'Chưa nhập lương';
   $('moneyNote').textContent=`Tháng ${viewMonth+1}/${viewYear}, ${fmtHours(hours)} giờ. Con số chỉ để tham khảo.`;
  }
- set.querySelectorAll('input[data-k]').forEach(i=>{
-  i.value=cfg[i.dataset.k]||(i.dataset.k==='wage'?'':0);
+ set.querySelectorAll('[data-k]').forEach(i=>{
+  i.value=cfg[i.dataset.k]||(['wage','name'].includes(i.dataset.k)?'':0);
   i.oninput=()=>{
-   cfg[i.dataset.k]=i.dataset.k==='dates'?i.value:(parseFloat(i.value)||0);
+   cfg[i.dataset.k]=['dates','name','call'].includes(i.dataset.k)?i.value:(parseFloat(i.value)||0);
    try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}
-   money();
+   render();
   };
  });
 
@@ -83,11 +84,21 @@
  [...bar.children].forEach((b,i)=>b.onclick=()=>show(i));
  // Xem tháng khác ngay ở tab Thống kê
  const base=render;
+ const who=()=>cfg.name.trim()?cfg.call+' '+cfg.name.trim():'';
+ const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ function greet(){
+  const h=new Date().getHours(),buoi=h<11?'buổi sáng':h<14?'buổi trưa':h<18?'buổi chiều':'buổi tối';
+  const small=document.querySelector('header small'),w=who();
+  small.textContent=w?`Chào ${buoi}, ${w}! Chúc ${w} luôn mạnh khỏe.`:'Vào tab Thiết lập để nhập tên nhé';
+  if(w)for(const id of ['targetTitle','targetInfo']){const el=$(id);if(el)el.innerHTML=el.innerHTML.replace(/bạn/g,()=>esc(w));}
+ }
+ const say=toast;
+ toast=m=>say(who()?m.replace(/\s*✓/,'')+', '+who()+' nhé':m);
  const clean=()=>['quickTitle','targetInfo'].forEach(id=>{
   const el=$(id);if(el)el.innerHTML=el.innerHTML.replace(/[✓🎉]\s*/gu,'');
  });
- render=()=>{base();clean();money();};
- clean();
+ render=()=>{base();clean();greet();money();};
+ clean();greet();
  so.prepend($('days').closest('.card').querySelector('.monthBar').cloneNode(true));
  const nav=so.firstElementChild,title=nav.querySelector('h2');
  nav.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
