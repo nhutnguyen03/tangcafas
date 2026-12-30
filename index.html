@@ -129,6 +129,17 @@
   z-index:99;transition:.3s;white-space:nowrap}
  #toast.show{transform:translateX(-50%)}
 .wrap>h3.section:first-of-type,#list{display:none!important}
+#btnQuick{position:relative;overflow:hidden}
+#btnQuick:not(.done)::after{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(60deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);
+ transform:translateX(-100%);
+ animation:swipe 1.8s ease-in-out infinite;
+}
+@keyframes swipe{
+ 0%{transform:translateX(-100%)}
+ 60%,100%{transform:translateX(100%)}
+}
 </style>
 </head>
 <body>
@@ -138,12 +149,6 @@
   <h1>Tăng ca <span>chính thức</span><small>Bấm vào ngày để ghi giờ tăng ca</small></h1>
   <button id="btnToday">Hôm nay</button>
  </header>
-
- <!-- Nut cham cong nhanh cho ngay hom nay -->
- <button id="btnQuick">
-  <span id="quickTitle">Chấm công nhanh hôm nay</span>
-  <small id="quickSub"></small>
- </button>
 
  <div class="stats">
   <div class="stat"><b id="statDays">0</b><span>NGÀY TĂNG CA</span></div>
@@ -162,6 +167,12 @@
   <div id="targetInfo">Chưa nhập chỉ tiêu cho tháng này.</div>
  </div>
 
+ <!-- Nut cham cong nhanh cho ngay hom nay -->
+ <button id="btnQuick">
+  <span id="quickTitle">Chấm công nhanh hôm nay</span>
+  <small id="quickSub"></small>
+ </button>
+ 
  <div class="card">
   <div class="monthBar">
    <button class="navBtn" id="prevMonth">‹</button>
