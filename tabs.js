@@ -122,5 +122,37 @@
   }catch(err){toast('File sao lưu không đúng định dạng');}
   e.target.value='';
  };
+ // Lời chúc khi chấm công nhanh cho hôm nay
+ const wishes=[
+  'Chăm chỉ hôm nay là quả ngọt ngày mai. Chúc {w} luôn nhiều sức khỏe và niềm vui!',
+  'Mỗi giờ cố gắng đều đáng quý. Chúc {w} về nhà bình an và ngủ thật ngon!',
+  '{W} đã làm rất tốt rồi. Chúc {w} mọi điều hanh thông, may mắn gõ cửa!',
+  'Công sức bỏ ra sẽ không uổng phí. Chúc {w} thu nhập tăng đều, gia đình ấm êm!',
+  'Thưởng cho {w} một tràng pháo tay. Nhớ uống nước và nghỉ ngơi cho lại sức nhé!'];
+ let quick=false;
+ const openQuick=$('btnQuick').onclick,save=$('btnSave').onclick;
+ $('btnQuick').onclick=e=>{openQuick(e);quick=true;};
+ $('days').addEventListener('click',()=>quick=false);
+ function praise(hours){
+  const w=who()||'bạn',text=wishes[Math.floor(Math.random()*wishes.length)]
+   .replace(/{w}/g,w).replace(/{W}/g,w[0].toUpperCase()+w.slice(1));
+  const box=document.createElement('div');
+  box.style.cssText='position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(20,35,55,.45)';
+  box.innerHTML='<div role="dialog" style="max-width:340px;width:100%;text-align:center;background:#fbf8f0;color:#1e3348;border-radius:16px;padding:24px 20px">'+
+   '<svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="#1c6fb0" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.500-8M12 6l1 2 2 .3-1.500 1.500.4 2.200-1.900-1-1.900 1 .4-2.200L9 8.300l2-.3z"/></svg>'+
+   '<h2 style="margin:10px 0 6px">Huy hiệu chăm chỉ</h2><p style="line-height:1.55;margin:0 0 18px"></p>'+
+   '<button style="width:100%;height:50px;border:0;border-radius:10px;background:#1c6fb0;color:#fff;font-weight:bold;font-size:16px;font-family:inherit">Cảm ơn</button></div>';
+  box.querySelector('p').textContent=`Thêm ${fmtHours(hours)} giờ tăng ca hôm nay. ${text}`;
+  box.querySelector('button').onclick=()=>box.remove();
+  document.body.append(box);
+ }
+ $('btnSave').onclick=async e=>{
+  const date=selectedDate,fromQuick=quick;
+  await save(e);
+  if($('overlay').classList.contains('show'))return;
+  quick=false;
+  if(fromQuick&&date===todayKey())praise(records.get(date).hours);
+ };
  money();show(0);
+ const tet=document.createElement('script');tet.src='tet.js';document.body.append(tet);
 })();
