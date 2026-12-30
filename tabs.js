@@ -1,4 +1,15 @@
 (()=>{
+ // Bộ icon đồng bộ: khung 24, nét 1.8, đầu bo tròn
+ const P={cal:'M7 3v4M17 3v4M4 9h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z',
+  chart:'M5 20v-7M12 20V4M19 20v-11',
+  set:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM8 14.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z',
+  down:'M12 4v11M7 10l5 5 5-5M5 20h14',up:'M12 15V4M7 9l5-5 5 5M5 20h14',
+  left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7'};
+ const svg=n=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="${P[n]}"/></svg>`;
+ $('btnExport').innerHTML=svg('down')+' Sao lưu dữ liệu';
+ $('btnImport').innerHTML=svg('up')+' Khôi phục dữ liệu';
+ $('prevMonth').innerHTML=svg('left');
+ $('nextMonth').innerHTML=svg('right');
  const wrap=document.querySelector('.wrap');
  document.querySelector('meta[name=viewport]').content+=',viewport-fit=cover';
  document.head.insertAdjacentHTML('beforeend',`<style>
@@ -8,7 +19,7 @@
   width:min(530px,calc(100% - 24px));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;
   background:var(--card);border:2px solid var(--ink);border-radius:999px;box-shadow:0 4px 0 var(--ink);z-index:40}
  #tabbar button{border:0;background:none;border-radius:999px;padding:8px 0;font-size:12px;font-weight:bold;color:var(--ink)}
- #tabbar button b{display:block;font-size:20px}
+ #tabbar button b{display:block;height:24px}
  #tabbar button.on{background:var(--accent);color:#fff}
  #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
  #toast:not(.show){visibility:hidden}
@@ -61,7 +72,7 @@
  });
 
  const bar=document.createElement('nav');bar.id='tabbar';
- bar.innerHTML=[['🗓️','Chấm công'],['📊','Thống kê'],['⚙️','Thiết lập']].map(([i,t])=>`<button><b>${i}</b>${t}</button>`).join('');
+ bar.innerHTML=[[svg('cal'),'Chấm công'],[svg('chart'),'Thống kê'],[svg('set'),'Thiết lập']].map(([i,t])=>`<button><b>${i}</b>${t}</button>`).join('');
  document.body.append(bar);
  function show(n){
   panels.forEach((p,i)=>p.classList.toggle('on',i===n));
@@ -72,7 +83,11 @@
  [...bar.children].forEach((b,i)=>b.onclick=()=>show(i));
  // Xem tháng khác ngay ở tab Thống kê
  const base=render;
- render=()=>{base();money();};
+ const clean=()=>['quickTitle','targetInfo'].forEach(id=>{
+  const el=$(id);if(el)el.innerHTML=el.innerHTML.replace(/[✓🎉]\s*/gu,'');
+ });
+ render=()=>{base();clean();money();};
+ clean();
  so.prepend($('days').closest('.card').querySelector('.monthBar').cloneNode(true));
  const nav=so.firstElementChild,title=nav.querySelector('h2');
  nav.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
