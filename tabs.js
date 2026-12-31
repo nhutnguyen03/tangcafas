@@ -153,6 +153,19 @@
   quick=false;
   if(fromQuick&&date===todayKey())praise(records.get(date).hours);
  };
+ // Bàn tay bấm vào nút chấm công: phần tử thật, tên hiệu ứng riêng
+ document.head.insertAdjacentHTML('beforeend',`<style>
+ html body #btnQuick::before,html body #btnQuick::after{content:none!important}
+ html body #btnQuick{position:relative;overflow:visible}
+ #tcHand{position:absolute;left:calc(84% - 20px);top:calc(70% - 3px);width:52px;height:62px;pointer-events:none;z-index:2;
+  transform-origin:20px 3px;transform:rotate(-35deg);animation:tcTap 1.3s ease-in-out infinite}
+ #tcRing{position:absolute;left:calc(84% - 18px);top:calc(70% - 18px);width:36px;height:36px;box-sizing:border-box;border:3px solid #fff;
+  border-radius:50%;pointer-events:none;opacity:0;animation:tcRing 1.3s ease-out infinite}
+ #btnQuick.done #tcHand,#btnQuick.done #tcRing{display:none}
+ @keyframes tcTap{0%,100%{transform:translate(12px,14px) rotate(-35deg) scale(1.1)}45%,58%{transform:translate(0,0) rotate(-35deg) scale(.9)}}
+ @keyframes tcRing{0%,44%{opacity:0;transform:scale(.2)}48%{opacity:1}90%,100%{opacity:0;transform:scale(2.2)}}
+ </style>`);
+ $('btnQuick').insertAdjacentHTML('beforeend','<i id="tcRing"></i><svg id="tcHand" viewBox="0 0 52 62" aria-hidden="true"><path d="M14 8a6 6 0 0 1 12 0v19c1-4 9-4 9 1 2-4 9-2 9 2 3-3 7-1 7 3v10c0 11-7 17-17 17h-6c-6 0-9-3-13-8L4 39c-3-5 3-9 7-5l3 3z" fill="#fff" stroke="#1e3348" stroke-width="2.500" stroke-linejoin="round"/></svg>');
  money();show(0);
  const tet=document.createElement('script');tet.src='tet.js';document.body.append(tet);
 })();

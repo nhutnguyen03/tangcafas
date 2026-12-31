@@ -8,6 +8,10 @@
  html[data-tet] body #btnQuick{background:#b3201f;border:2px solid #f2c14e}
  html[data-tet] body #btnQuick.done{background:#8f1d1b}
  html[data-tet] body .day.hasOT{background:rgba(242,193,78,.42);border-color:#c8901c}
+ html body #tetOn{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:52px;height:32px;margin:0;padding:0;border:0;border-radius:99px;background:rgba(74,20,16,.22);transition:background .25s;cursor:pointer}
+ html body #tetOn::after{content:'';position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .25s}
+ html body #tetOn:checked{background:var(--accent)}
+ html body #tetOn:checked::after{transform:translateX(20px)}
  #tetBanner{display:none;align-items:center;gap:12px;background:#b3201f;color:#fff3d6;border:2px solid #f2c14e;border-radius:12px;padding:10px 14px;margin-bottom:14px}
  #tetBanner b{display:block;font-size:17px;color:#ffd873}
  html[data-tet] #tetBanner{display:flex}
@@ -35,7 +39,7 @@
  }
  const set=document.querySelector('#tab-set .set');
  if(set){
-  set.insertAdjacentHTML('afterbegin','<label style="display:flex;justify-content:space-between;align-items:center">Giao diện Tết Đinh Mùi<input type="checkbox" id="tetOn" style="width:26px;height:26px;margin:0"></label>');
+  set.insertAdjacentHTML('afterbegin','<label style="display:flex;justify-content:space-between;align-items:center"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><path d="M12 2v3M8 5h8M8 17h8M12 17v5M8 5c-5 2-5 10 0 12M16 5c5 2 5 10 0 12M12 5c-2.500 3-2.500 9 0 12 2.500-3 2.500-9 0-12"/></svg>Giao diện Tết Đinh Mùi</span><input type="checkbox" role="switch" id="tetOn"></label>');
   const box=document.getElementById('tetOn');box.checked=on;
   box.onchange=()=>{on=box.checked;try{localStorage.setItem('tangca-tet',on?'1':'0');}catch(e){}apply();};
  }
